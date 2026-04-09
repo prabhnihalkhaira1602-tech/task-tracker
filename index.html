@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Tracker</title>
+</head>
+<body>
+    <h1>Task Tracker</h1>
+    <input type="text" id="taskInput" placeholder="Enter a new task">
+    <button onclick="addTask()">Add Task</button>
+    <ul id="taskList"></ul>
+    <script>
+        async function loadTasks() {
+            try {
+                const response = await fetch('/api/tasks');
+                const tasks = await response.json();
+                const list = document.getElementById('taskList');
+                list.innerHTML = '';
+                tasks.forEach(t => {
+                    const li = document.createElement('li');
+                    li.textContent = t.title;
+                    list.appendChild(li);
+                });
+            } catch (error) {
+                console.error('Failed to load tasks:', error);
+                document.getElementById('taskList').innerHTML = '<li>Error loading tasks. Is the server running?</li>';
+            }
+        }
+        async function addTask() {
+            const input = document.getElementById('taskInput');
+            const title = input.value.trim();
+            if (!title) return;
+
+            try {
+                await fetch('/api/tasks', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({title})
+                });
+                input.value = '';
+                loadTasks();
+            } catch (error) {
+                console.error('Failed to add task:', error);
+                alert('Error adding task. Is the server running?');
+            }
+        }
+        loadTasks();
+    </script>
+</body>
+</html>
